@@ -1,3 +1,4 @@
+import { RowMenu } from "./row-menu";
 import { ArrowLeft, ClockCounterClockwise, EyeSlash, Image as ImageIcon, MagnifyingGlass, Star, Trash, ArrowCounterClockwise } from "@phosphor-icons/react";
 import { useMemo, useState } from "react";
 import type { LocalDataRepository, Message, MessageArchiveState, PersonProfile } from "@fuyue/core";
@@ -41,10 +42,20 @@ export function ArchivePanel({ repository, messages, people, onBack, onChange }:
     <div className="archive-state-tabs" role="tablist" aria-label="档案状态">{([['active', '档案'], ['hidden', '已隐藏'], ['deleted', '回收站']] as const).map(([id, label]) => <button role="tab" aria-selected={state === id} className={state === id ? "on" : ""} key={id} onClick={() => setState(id)}>{label}</button>)}</div>
     <div className="archive-filters"><button className={starred ? "on" : ""} aria-pressed={starred} onClick={() => setStarred((current) => !current)}><Star />收藏</button><button className={mediaOnly ? "on" : ""} aria-pressed={mediaOnly} onClick={() => setMediaOnly((current) => !current)}><ImageIcon />图片</button></div>
     <div className="archive-list">{visible.map((message) => <article className={message.role} key={message.id}>
-      <header><b>{message.role === "user" ? userName : companionName}</b><span>{sourceName(message)}</span><time>{new Date(message.createdAt).toLocaleString("zh-CN")}</time><button className={message.isStarred ? "on" : ""} onClick={() => void updatePairStar(message)} aria-label={message.isStarred ? "取消成对收藏" : "成对收藏"}><Star weight={message.isStarred ? "fill" : "regular"} /></button></header>
+      <header>
+        <div className="archive-byline"><b>{message.role === "user" ? userName : companionName}</b>
+          <span>{sourceName(message)}</span><time title={new Date(message.createdAt).toLocaleString("zh-CN")}>{new Date(message.createdAt).toLocaleString("zh-CN",{month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit"})}</time>
+        </div>
+        <div className="archive-actions" role="group" aria-label="消息操作">
+          <button className={message.isStarred ? "on" : ""} onClick={() => void updatePairStar(message)} title={message.isStarred ? "取消成对收藏" : "成对收藏"} aria-label={message.isStarred ? "取消成对收藏" : "成对收藏"}><Star weight={message.isStarred ? "fill" : "regular"} /></button>
+          <RowMenu title={new Date(message.createdAt).toLocaleString("zh-CN")} label="档案操作">{state === "active"
+            ? <button title="隐藏" aria-label="隐藏" onClick={() => void update(message, { archiveState: "hidden" })}><EyeSlash />隐藏</button>
+            : <button title="恢复" aria-label="恢复" onClick={() => void update(message, { archiveState: "active" })}><ArrowCounterClockwise />恢复</button>}
+          {state !== "deleted" && <button title="移入回收站" aria-label="移入回收站" onClick={() => void update(message, { archiveState: "deleted" })}><Trash />移入回收站</button>}
+        </RowMenu></div>
+      </header>
       {message.content && <p>{message.content}</p>}
       {!!message.attachments.length && <div className="archive-media">{message.attachments.map((item) => item.mediaType.startsWith("image/") ? <img src={item.dataUrl} alt={item.name} key={item.id} /> : item.mediaType.startsWith("audio/") ? <audio controls preload="metadata" src={item.dataUrl} aria-label={item.name} key={item.id} /> : <a href={item.dataUrl} download={item.name} key={item.id}>{item.name}</a>)}</div>}
-      <footer>{state === "active" && <><button onClick={() => void update(message, { archiveState: "hidden" })}><EyeSlash />隐藏</button><button onClick={() => void update(message, { archiveState: "deleted" })}><Trash />移入回收站</button></>}{state !== "active" && <button onClick={() => void update(message, { archiveState: "active" })}><ArrowCounterClockwise />恢复</button>}{state === "hidden" && <button onClick={() => void update(message, { archiveState: "deleted" })}><Trash />移入回收站</button>}</footer>
     </article>)}{!visible.length && <div className="archive-empty">这一层还没有匹配的原文。</div>}</div>
     {state === "deleted" && <p className="field-note">公开壳暂不提供一键不可恢复销毁；回收站内容仍会进入你主动下载的 LocalData 副本。</p>}
   </div>;

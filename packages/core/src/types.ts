@@ -90,6 +90,7 @@ export interface Message {
   toolTrace: ToolTraceItem[];
   attachments: MessageAttachment[];
   parentMessageId: string | null;
+  quotedMessageId?: string;
   isStarred: boolean;
   archiveState: MessageArchiveState;
   createdAt: string;
@@ -202,6 +203,7 @@ export interface NewMessageInput {
   toolTrace?: ToolTraceItem[];
   attachments?: MessageAttachment[];
   parentMessageId?: string | null;
+  quotedMessageId?: string;
 }
 
 export interface NewRoomEntryInput {

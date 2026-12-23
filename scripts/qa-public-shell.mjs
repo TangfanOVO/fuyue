@@ -97,6 +97,7 @@ try {
   const reply = page.locator(".message-row.companion").last();
   await visible(reply, "DeepSeek 回复气泡");
   assert.match(await reply.innerText(), /验收伙伴·柚子|工具/);
+  await reply.getByRole("button", { name: /消息操作/ }).click();
   await reply.getByRole("button", { name: "收藏这轮" }).click();
   await visible(page.getByText("已收藏这一轮", { exact: true }), "收藏提示");
   record("真实人设注入、流式聊天、保存与收藏");
@@ -185,7 +186,9 @@ try {
   const memoryCard = page.locator(".memory-item").filter({ hasText: "端到端验收记忆" });
   await visible(memoryCard, "待审记忆");
   assert.match(await memoryCard.innerText(), /待审/);
+  await memoryCard.getByRole("button", { name: "记忆操作" }).click();
   assert.equal(await memoryCard.getByRole("button", { name: "启用记忆" }).getAttribute("aria-pressed"), "false");
+  await memoryCard.getByRole("button", { name: "关闭菜单" }).click();
   record("新记忆默认待审且不参与召回");
   await back(page);
 

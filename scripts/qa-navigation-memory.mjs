@@ -104,7 +104,10 @@ try {
   assert.equal(record.injectionEnabled, false);
   assert.equal(record.layer, "semantic");
 
+  await card.getByRole("button", { name: "记忆操作" }).click();
   await card.getByRole("button", { name: "启用记忆" }).click();
+  await card.getByText("待审", { exact: true }).waitFor({ state: "hidden" });
+  await card.getByRole("button", { name: "记忆操作" }).click();
   await card.getByRole("button", { name: "参与召回" }).waitFor();
   stored = await readMemoryStore(page);
   record = stored.find((item) => item.title === testTitle);
@@ -115,12 +118,15 @@ try {
   await page.getByRole("heading", { name: "记忆库", exact: true }).waitFor();
   const reloadedCard = page.locator(".memory-item").filter({ hasText: testTitle });
   await reloadedCard.waitFor();
-  assert.match(await reloadedCard.innerText(), /已启用/);
+  await reloadedCard.getByRole("button", { name: "记忆操作" }).click();
+  assert.equal(await reloadedCard.getByRole("button", { name: "参与召回" }).getAttribute("aria-pressed"), "true");
+  await reloadedCard.getByRole("button", { name: "关闭菜单" }).click();
   await page.getByLabel("搜索记忆").fill("隔离浏览器");
   assert.equal(await reloadedCard.isVisible(), true);
   await page.screenshot({ path: `${outputRoot}/fuyue-memory-library-390x844.png`, fullPage: true });
 
   page.once("dialog", (dialog) => dialog.accept());
+  await reloadedCard.getByRole("button", { name: "记忆操作" }).click();
   await reloadedCard.getByRole("button", { name: `删除记忆 ${testTitle}` }).click();
   await reloadedCard.waitFor({ state: "detached" });
   stored = await readMemoryStore(page);

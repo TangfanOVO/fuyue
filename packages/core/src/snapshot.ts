@@ -77,6 +77,7 @@ function validMessage(value: unknown): value is Message {
     && sources.has(String(item.source)) && text(item.sourceLabel, 200, true)
     && text(item.modelLabel, 200, true) && validToolTrace(item.toolTrace)
     && attachmentsValid
+    && (item.quotedMessageId === undefined || text(item.quotedMessageId, 200))
     && (item.parentMessageId === null || text(item.parentMessageId, 200)) && typeof item.isStarred === "boolean"
     && archiveStates.has(String(item.archiveState)) && timestamp(item.createdAt));
 }

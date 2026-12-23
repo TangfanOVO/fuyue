@@ -178,7 +178,7 @@
     },
     "chat-surface": {
       "label": "聊天时间线前端",
-      "summary": "固定输入框、消息操作、收藏/播放/分享、附件与模型状态。",
+      "summary": "固定输入框、消息操作、附件、模型分组及本机保存的模型与思考程度。",
       "kind": "application-slice",
       "requires": ["frontend/app-shell"],
       "truth": "当前与五栏宿主共享数据和路由，适合作为源码切片拿走，不声明为独立 npm 组件。"

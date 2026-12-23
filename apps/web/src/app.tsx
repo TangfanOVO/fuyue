@@ -540,6 +540,7 @@ export function App() {
   const [calendarWriteTarget, setCalendarWriteTarget] = useState(readCalendarWriteTarget);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [chatHeader, setChatHeader] = useState<HTMLDivElement | null>(null);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [keyboardOpen, setKeyboardOpen] = useState(false);
   const [featureInfo, setFeatureInfo] = useState<FeatureInfo>(() =>
@@ -1348,6 +1349,7 @@ export function App() {
     openPanel("modules", `modules-${capabilityId}`);
   };
   const openCalendarSetup = () => openFeature(featureFor("life.calendar"));
+  const compactChat = view === "chat" && appearance.layout === "paper";
   const shared: SharedViewProps = {
     people,
     memories,
@@ -1355,7 +1357,8 @@ export function App() {
     messages,
     messageCount,
     roomEntries,
-    companionName: companion?.displayName || "伙伴",
+    companionName: appearance.layout === "paper" && companion?.displayName === "未命名伙伴"
+      ? "伙伴" : companion?.displayName || "伙伴",
     userName: user?.displayName || "我",
     gateway,
     gatewayStatus,
@@ -1406,9 +1409,9 @@ export function App() {
           </button>
           <button
             className="identity identity-button"
-            onClick={() => openPanel("people")}
-            aria-label="查看并编辑伙伴名片"
-            title={
+            onClick={() => compactChat ? chooseView("home") : openPanel("people")}
+            aria-label={compactChat ? "回到赴约首页" : "查看并编辑伙伴名片"}
+            title={compactChat ? shared.companionName :
               gatewayStatus?.ok
                 ? nativeActive
                   ? "Android 直连已连接"
@@ -1416,7 +1419,7 @@ export function App() {
                 : "当前使用 LocalData"
             }
           >
-            <ProfileAvatar
+            {!compactChat && <ProfileAvatar
               profile={
                 companion || {
                   id: "companion",
@@ -1429,15 +1432,16 @@ export function App() {
                 }
               }
               className="identity-avatar"
-            />
+            />}
             <span>
-              <strong>赴约</strong>
+              <strong>{compactChat ? shared.companionName : "赴约"}</strong>
               <small>
                 <i className={gatewayStatus?.ok ? "online" : ""} />
                 {companion?.signature || "点这里写一句个签"}
               </small>
             </span>
           </button>
+          {compactChat && <div className="chat-header-tools" ref={setChatHeader} />}
           <button
             className="icon-button quiet"
             onClick={() => openPanel("appearance")}
@@ -1448,11 +1452,13 @@ export function App() {
         </header>
         <section className="view-frame" data-view={view} key={view}>
           {view === "home" && (
-            <HomeView {...shared} onExport={exportLocalData} />
+            <HomeView {...shared} paper={appearance.layout === "paper"} onExport={exportLocalData} />
           )}
           {view === "chat" &&
             (activeConversation ? (
               <ParityChatView
+                controlsHost={compactChat ? chatHeader : null}
+                connectionState={compactChat && gateway && !gatewayStatus?.ok ? (gatewayError || gatewayStatus ? "offline" : "checking") : null}
                 repository={repository}
                 conversation={activeConversation}
                 messages={messages}
@@ -3408,7 +3414,7 @@ type SharedViewProps = {
 };
 
 function HomeView(
-  props: SharedViewProps & { onExport: () => Promise<string> },
+  props: SharedViewProps & { paper: boolean; onExport: () => Promise<string> },
 ) {
   const nextItem =
     props.lifeItems.find(
@@ -3433,37 +3439,55 @@ function HomeView(
   }
   return (
     <div className="home-view page-enter">
-      <button
-        className="presence-card pressable"
-        onClick={() => props.chooseView("chat")}
-      >
-        <span className="presence-mark">
-          <Sparkle />
-        </span>
-        <span>
-          <small>回到 {props.companionName} 身边</small>
-          <strong>我在，今天也接着走。</strong>
-        </span>
-        <ArrowRight />
-      </button>
-      <section className="home-section">
-        <header>
+      {props.paper ? (
+        <section className="resume-pair">
+          <h1>继续上次</h1>
           <div>
-            <h1>继续上次</h1>
+            <button type="button" onClick={() => props.chooseView("chat")}>
+              <ChatsCircle />
+              <span><small>聊天</small><strong>{props.companionName}</strong></span>
+              <ArrowRight />
+            </button>
+            <button type="button" aria-label="电话与声音 回到我们的声音房间" onClick={() => props.openPanel("call")}>
+              <PhoneCall /><span>电话</span>
+            </button>
           </div>
-        </header>
-        <button
-          className="resume-card pressable"
-          onClick={() => props.openPanel("call")}
-        >
-          <PhoneCall />
-          <span>
-            <small>电话与声音</small>
-            <strong>回到我们的声音房间</strong>
-          </span>
-          <ArrowRight />
-        </button>
-      </section>
+        </section>
+      ) : (
+        <>
+          <button
+            className="presence-card pressable"
+            onClick={() => props.chooseView("chat")}
+          >
+            <span className="presence-mark">
+              <Sparkle />
+            </span>
+            <span>
+              <small>回到 {props.companionName} 身边</small>
+              <strong>我在，今天也接着走。</strong>
+            </span>
+            <ArrowRight />
+          </button>
+          <section className="home-section">
+            <header>
+              <div>
+                <h1>继续上次</h1>
+              </div>
+            </header>
+            <button
+              className="resume-card pressable"
+              onClick={() => props.openPanel("call")}
+            >
+              <PhoneCall />
+              <span>
+                <small>电话与声音</small>
+                <strong>回到我们的声音房间</strong>
+              </span>
+              <ArrowRight />
+            </button>
+          </section>
+        </>
+      )}
       <section className="today-strip">
         <div className="date-block">
           <small>
@@ -3492,8 +3516,8 @@ function HomeView(
             </>
           ) : (
             <>
-              <b>还没有读取安排</b>
-              <small>选择日历来源后查看安排</small>
+              {!props.paper && <b>还没有读取安排</b>}
+              {!props.paper && <small>选择日历来源后查看安排</small>}
             </>
           )}
           <button onClick={props.openSchedule}>
@@ -3564,7 +3588,7 @@ function HomeView(
                 "去心情页看看"}
             </em>
           </span>
-          <span className="peek-action">再偷看</span>
+          <span className="peek-action">{props.paper ? <ArrowRight /> : "再偷看"}</span>
         </button>
       )}
       <section className="home-section left-behind">

@@ -40,3 +40,12 @@ main { width:min(1180px,100%); margin:0 auto; padding:clamp(36px,8vw,94px) clamp
 @media (max-width:900px) { .demo-nav { grid-template-columns:repeat(2,minmax(0,1fr)); }.preview-layout { grid-template-columns:1fr; }.take-card { position:static; }.preview-shell { min-height:680px; }.demo-card { min-height:580px; } }
 @media (max-width:580px) { .site-header { min-height:64px; }.brand small,.mode-indicator { display:none; } main { padding-top:42px; }.hero h1 { font-size:46px; }.demo-nav { display:flex; overflow-x:auto; margin-top:38px; padding-bottom:4px; scroll-snap-type:x proximity; }.demo-nav button { min-width:132px; scroll-snap-align:start; }.preview-shell { min-height:660px; padding:10px; border-radius:24px; }.demo-card { min-height:610px; padding:18px; border-radius:20px; }.demo-card > header { grid-template-columns:1fr; gap:10px; }.effect-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }.theme-grid { grid-template-columns:1fr; }.memory-scale-controls { align-items:stretch;flex-direction:column; }.memory-scale-controls > div { justify-content:flex-start; }.fake-home-preview { width:100%;min-height:584px;border-radius:24px; }.fake-home-content { padding-inline:11px; }.fake-home-return { padding:13px; }.fake-home-grid article { padding:9px; }.portal-card { grid-template-columns:42px minmax(0,1fr) 20px; }.portal-card em { display:none; }.call-preview-idle,.call-preview-screen { border-radius:22px 15px; }.call-preview-dial { min-height:450px;padding-inline:14px; }.call-preview-screen > main { padding-inline:14px; }.site-footer { flex-direction:column; } }
 @media (prefers-reduced-motion:reduce) { html { scroll-behavior:auto; }.demo-nav button,.effect-grid button,.showcase { transition:none; }.call-preview-wave > span i { animation:none; } }
+
+/* Size the stack preview to its cards rather than the full phone demo. */
+.preview-shell[data-layout="paper"]:has(.portal-deck),
+.preview-shell[data-layout="paper"] .demo-card:has(.portal-deck) { min-height: 0; }
+.preview-shell[data-layout="paper"] .demo-card:has(.portal-deck) > header { gap: 8px; padding-bottom: 14px; }
+.preview-shell[data-layout="paper"] .demo-card:has(.portal-deck) h2 { font-size: 21px; }
+.preview-shell[data-layout="paper"] .demo-card .portal-group { margin-top: 16px; }
+.preview-shell[data-layout="paper"] .demo-card .portal-group > h2 { font-size: 16px; }
+.preview-shell[data-layout="paper"] .portal-card { font-size: 14px; }

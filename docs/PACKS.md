@@ -48,7 +48,7 @@ Showcase 里的记忆是标明用途的三条示意数据，只存在当次页�
 | `frontend/memory-visual` | `@fuyue/ui/memory` | 记忆账本、召回开关与随宿主主题变化的字符星图 |
 | `frontend/travel-screen` | `@fuyue/travel-ui` | 旅行房前端与失败空态 |
 | `frontend/app-shell` | `apps/web` | 首页、聊天、一起、书房、房间五栏 |
-| `frontend/chat-surface` | `apps/web/src/chat-view.tsx` | 固定输入框、消息操作、附件与模型状态的应用切片 |
+| `frontend/chat-surface` | `apps/web/src/chat-view.tsx`、`app.tsx`、`compact-paper.css` | 默认排布把模型和思考选择放在顶栏，记住本机上次选择。长按气泡或点时间旁的「…」可引用回复。记忆与档案的管理操作收在各自的「…」里 |
 
 ## 列出、取走、验证
 

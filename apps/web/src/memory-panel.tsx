@@ -1,3 +1,4 @@
+import { RowMenu } from "./row-menu";
 import { ArrowLeft, Brain, Check, FileText, FloppyDisk, FolderOpen, MagnifyingGlass, PencilSimple, Plus, SpinnerGap, Trash, X } from "@phosphor-icons/react";
 import { useMemo, useState, type FormEvent } from "react";
 import type { LocalDataRepository, MemoryItem, MemoryLayer } from "@fuyue/core";
@@ -37,6 +38,7 @@ export function MemoryPanel({ repository, memories, onChange, onBack, onConfigur
   const [title, setTitle] = useState("");
   const [content, setContent] = useState("");
   const [layer, setLayer] = useState<MemoryLayer>("working");
+  const [showMap, setShowMap] = useState(false);
   const [filter, setFilter] = useState<MemoryFilter>("all");
   const [query, setQuery] = useState("");
   const [busyId, setBusyId] = useState("");
@@ -117,31 +119,30 @@ export function MemoryPanel({ repository, memories, onChange, onBack, onConfigur
     <header className="panel-header"><button data-panel-back className="icon-button quiet" onClick={onBack} aria-label="返回"><ArrowLeft /></button><div><h1 id="panel-title">记忆库</h1></div></header>
 
     <section className="memory-library-overview" aria-label="记忆库概览">
-      <span><b>{memories.length}</b><small>全部记忆</small></span>
-      <span><b>{enabledCount}</b><small>参与召回</small></span>
-      <span><b>{pendingCount}</b><small>等待审阅</small></span>
+      <small>{enabledCount} 条参与召回 · {pendingCount} 条待审</small>
       <button type="button" className="primary-button" onClick={openCreate}><Plus />新记忆</button>
     </section>
-
-    {pendingCount > 0 && <button type="button" className="memory-review-banner" onClick={() => setFilter("draft")}><Brain /><span><b>{pendingCount} 条记忆等你审阅</b><small>未启用的内容不会交给模型</small></span><strong>去看看</strong></button>}
-
     {error && <p className="form-error" role="alert">{error}</p>}
-
-    <section className="memory-layer-guide" aria-label="记忆层级说明">
-      <span><b>L1</b><strong>{layerCounts.working}</strong><small>短期 · 最近片段</small></span><span><b>L2</b><strong>{layerCounts.semantic}</strong><small>长期 · 稳定事实与偏好</small></span><span><b>L3</b><strong>{layerCounts.core}</strong><small>核心 · 身份关系与边界</small></span>
-    </section>
 
     <div className="memory-library-controls">
       <label><MagnifyingGlass /><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="找一段记忆" aria-label="搜索记忆" />{query && <button type="button" onClick={() => setQuery("")} aria-label="清空记忆搜索"><X /></button>}</label>
-      <nav aria-label="记忆层级">{filters.map((item) => <button type="button" className={filter === item.id ? "on" : ""} aria-pressed={filter === item.id} onClick={() => setFilter(item.id)} key={item.id}>{item.label}{item.id === "draft" && pendingCount ? <small>{pendingCount}</small> : null}</button>)}</nav>
+      <nav aria-label="记忆层级">{filters.map((item) => <button type="button" className={filter === item.id ? "on" : ""} aria-pressed={filter === item.id} onClick={() => setFilter(item.id)} key={item.id}>{item.label}<small>{item.id === "draft" ? pendingCount : item.id === "all" ? memories.length : layerCounts[item.id]}</small></button>)}</nav>
     </div>
 
-    <MemoryMap memories={memories} selectedId={selectedMemoryId} onSelect={(item) => { setSelectedMemoryId(item.id); openEdit(item); }} empty="写下第一条记忆" />
+    <div className="memory-map-tools">
+      <small>{{ all: "按层级或关键词查找记忆", working: "L1 · 最近的片段", semantic: "L2 · 长期事实与偏好", core: "L3 · 身份、关系与边界", draft: "未启用的内容不会交给模型" }[filter]}</small>
+      <button type="button" aria-expanded={showMap} onClick={() => setShowMap(!showMap)}>{showMap ? "收起星图" : "星图"}</button>
+    </div>
+    {showMap && <MemoryMap memories={memories} selectedId={selectedMemoryId} onSelect={(item) => { setSelectedMemoryId(item.id); openEdit(item); }} empty="写下第一条记忆" />}
 
     {visibleMemories.length ? <section className="memory-list" aria-label="记忆列表">{visibleMemories.map((item) => <article className={`memory-item ${item.injectionEnabled ? "is-enabled" : "is-draft"}`} key={item.id}>
-      <header><div className="memory-badges"><span>{layerLabels[item.layer]}</span><span>{item.injectionEnabled ? "已启用" : "待审"}</span><time>{timeLabel(item.updatedAt)}</time></div><div className="memory-item-actions"><button type="button" className="icon-button quiet" onClick={() => openEdit(item)} aria-label={`编辑记忆 ${item.title}`}><PencilSimple /></button><button type="button" className="icon-button danger" disabled={busyId === item.id} onClick={() => void remove(item)} aria-label={`删除记忆 ${item.title}`}><Trash /></button></div></header>
-      <h2>{item.title}</h2><p>{item.content}</p>
-      <footer><button type="button" className={`memory-toggle ${item.injectionEnabled ? "is-on" : ""}`} disabled={busyId === item.id} onClick={() => void toggle(item)} aria-pressed={item.injectionEnabled}><i>{item.injectionEnabled && <Check />}</i><span>{item.injectionEnabled ? "参与召回" : "启用记忆"}</span></button><small>{item.sourceMessageIds.length ? `${item.sourceMessageIds.length} 条原文证据` : "手动留下 · 无原文证据"}</small></footer>
+      <header><h2>{item.title}</h2><time>{timeLabel(item.updatedAt)}</time>
+        <div className="memory-item-actions"><RowMenu label="记忆操作" title={item.title}>
+          <button type="button" className={`memory-toggle ${item.injectionEnabled ? "is-on" : ""}`} disabled={busyId === item.id} onClick={() => void toggle(item)} aria-pressed={item.injectionEnabled}><i>{item.injectionEnabled && <Check />}</i><span>{item.injectionEnabled ? "参与召回" : "启用记忆"}</span></button><small>{item.sourceMessageIds.length ? `${item.sourceMessageIds.length} 条原文证据` : "手动留下 · 无原文证据"}</small><button type="button" className="icon-button quiet" onClick={() => openEdit(item)} aria-label={`编辑记忆 ${item.title}`}><PencilSimple />编辑</button><button type="button" className="icon-button danger" disabled={busyId === item.id} onClick={() => void remove(item)} aria-label={`删除记忆 ${item.title}`}><Trash />删除记忆</button>
+        </RowMenu></div>
+      </header>
+      <p>{item.content}</p>
+      <div className="memory-badges"><span>{layerLabels[item.layer]}</span>{!item.injectionEnabled && <span>待审</span>}</div>
     </article>)}</section> : <section className="memory-library-empty"><Brain /><h2>{memories.length ? "没有符合条件的记忆" : "记忆库还是空的"}</h2><p>{memories.length ? "换一个关键词或层级。" : "新记忆先存入待审，启用后参与召回。"}</p><button type="button" className="secondary-button" onClick={() => { if (memories.length) { setQuery(""); setFilter("all"); } else setAdding(true); }}>{memories.length ? "查看全部" : "写第一条"}</button></section>}
 
     <details className="memory-system-note"><summary>这套记忆怎样工作</summary><div><p>L1 / L2 / L3 是可审阅层级。当前公开版不会自动蒸馏、升格、降权或遗忘；只有你明确启用的记忆才参与召回。</p><button type="button" className="text-button" onClick={onConfigure}>查看记忆功能包</button></div></details>

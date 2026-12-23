@@ -27,7 +27,7 @@ try {
   const headerBox = await page.locator(".topbar").boundingBox();
   const controlsBox = await page.locator(".chat-control-strip").boundingBox();
   assert.ok(headerBox && Math.abs(headerBox.y) < 1, "identity header stays at the visible top while typing");
-  assert.ok(controlsBox && controlsBox.y >= headerBox.y + headerBox.height, "model and reasoning stay below identity");
+  assert.ok(controlsBox && controlsBox.y >= headerBox.y && controlsBox.y + controlsBox.height <= headerBox.y + headerBox.height + 1, "default model controls share the identity row");
 
   await page.setViewportSize({ width: 390, height: 844 });
   await page.getByLabel("聊天原文").blur();
