@@ -21,9 +21,10 @@ const shifts = [-2, 4, -1, 3, -3, 2, 0];
 export function StackDeck({ title, items, className = "" }: StackDeckProps) {
   const [selected, setSelected] = useState("");
   useEffect(() => { if (selected && !items.some((item) => item.id === selected)) setSelected(""); }, [items, selected]);
-  return <section className={`portal-group ${className}`.trim()}>{title ? <h2>{title}</h2> : null}<div className="portal-deck" style={{ height: `${90 + Math.max(0, items.length - 1) * 56}px` }}>{items.map((item, index) => {
+  return <section className={`portal-group ${className}`.trim()}>{title ? <h2>{title}</h2> : null}<div className="portal-deck" style={{ height: `calc(var(--deck-card-height, 90px) + ${Math.max(0, items.length - 1) * 56}px)` }}>{items.map((item, index) => {
     const active = item.id === selected;
     return <button
+      type="button"
       key={item.id}
       className={active ? "portal-card selected" : "portal-card"}
       style={{ "--deck-offset": `${index * 56}px`, "--deck-rotate": `${rotations[index % rotations.length]}deg`, "--deck-shift": `${shifts[index % shifts.length]}px`, "--deck-z": items.length - index } as CSSProperties}

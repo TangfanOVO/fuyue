@@ -27,4 +27,38 @@
 .portal-card.selected { box-shadow: 0 10px 24px rgb(0 0 0 / .1); }
 .portal-icon { border: 0; border-radius: 0; background: transparent; color: color-mix(in srgb,var(--accent,#7a3437) 70%,var(--ink,#1f231f)); }
 .portal-card:not(.selected) small { display: none; }
-.portal-card:not(.selected) > :is(.portal-icon,span:nth-child(2),svg) { transform: translateY(14px); }
+:is([data-layout="client"],[data-layout="official"]) .portal-card:not(.selected) > :is(.portal-icon,span:nth-child(2),svg) { transform: translateY(14px); }
+
+/* Paper and standalone decks. A 56px step leaves 20px covered, with the
+   text centered on the card itself even while the next card is lifted. */
+.portal-group:not([data-layout="client"] *, [data-layout="official"] *) {
+  --deck-card-height: 76px;
+
+  & .portal-deck { isolation: isolate; }
+  & .portal-card {
+    box-sizing: border-box;
+    min-height: var(--deck-card-height);
+    padding: 9px 14px;
+    gap: 10px;
+    opacity: 1;
+    border-radius: 13px;
+    box-shadow: 0 2px 6px rgb(36 27 20 / .055);
+  }
+  & .portal-card:not(.selected) {
+    transform: translateX(var(--deck-shift)) rotate(calc(var(--deck-rotate) * .58));
+  }
+  & .portal-card.selected {
+    box-shadow: 0 6px 17px rgb(36 27 20 / .12);
+    border-color: color-mix(in srgb, var(--accent, #7a3437) 34%, var(--line, #d8d8d2));
+  }
+  & .portal-card > span:nth-child(2) { min-width: 0; }
+  & .portal-card :is(strong, small) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  & .portal-card:not(.selected) small { display: none; }
+  & .portal-card:active { background-color: var(--accent-soft, #f3edeb); }
+  @media (prefers-reduced-motion: no-preference) {
+    & .portal-card.selected { transform: translateY(-4px); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    & .portal-card:not(.selected) { transform: none; }
+  }
+}

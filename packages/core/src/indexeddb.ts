@@ -281,6 +281,7 @@ export class IndexedDbRepository implements LocalDataRepository {
       toolTrace: input.toolTrace ?? [],
       attachments: input.attachments ?? [],
       parentMessageId: input.parentMessageId ?? null,
+      ...(input.quotedMessageId ? { quotedMessageId: input.quotedMessageId } : {}),
       isStarred: false,
       archiveState: "active",
       createdAt: new Date().toISOString(),
